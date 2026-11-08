@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name               cx-study-assistant
-// @version            3.4.6
+// @version            3.4.7
 // @description        自建API版 - 使用 api.bashijiuhou.com New-API后端 + 自建题库
 // @match              *://*.chaoxing.com/*
 // @match              *://*.edu.cn/*
@@ -126,7 +126,7 @@ setting.decrypt ? decryptFont() : '';
 // 超星页面重度 iframe 化：功能页（答题/考试/课件）大多在 iframe 内运行，
 // 因此不能用 @noframes（会废掉功能）。这里只放行已知功能路由的 frame，
 // 其余 frame 直接退出，避免重复面板 / 重复 AI 请求 / 重复写题库。
-var _ne21RunRoutes = ['/login', '/mycourse/studentstudy', '/knowledge/cards', '/exam/test/reVersionTestStartNew', '/mooc2/exam/preview', '/mooc2/work/dowork', '/work/phone/doHomeWork'];
+var _ne21RunRoutes = ['/login', '/mycourse/studentstudy', '/knowledge/cards', '/exam-ans/exam/test', '/exam/test/reVersionTestStartNew', '/mooc2/exam/preview', '/mooc2/work/dowork', '/work/phone/doHomeWork'];
 if (!_ne21RunRoutes.some(function (p) { return _l.pathname.includes(p); })) {
     return; // 非功能 frame，直接退出（油猴管理器包裹脚本，支持顶层 return）
 }
@@ -175,7 +175,7 @@ if (_l.pathname == '/login' && setting.autoLogin) {
             missonStart()
         });
     }
-} else if (_l.pathname.includes('/exam/test/reVersionTestStartNew')) {
+} else if (_l.pathname.includes('/exam-ans/exam/test') || _l.pathname.includes('/exam/test/reVersionTestStartNew')) {
     showBox()
     waitForJQueryElement('.mark_table .whiteDiv').then(function () { missonExam() });
 } else if (_l.pathname.includes('/mooc2/exam/preview')) {
@@ -200,6 +200,65 @@ if (_l.pathname == '/login' && setting.autoLogin) {
         return _oldcf(msg)
     }
 }
+
+// ── 学习通复制粘贴助手 (Chaoxing Copy Helper) & 反 debugger ──
+(function () {
+  'use strict';
+
+  const removeCopyLimits = () => {
+    document.body.removeAttribute("onselectstart");
+    document.documentElement.style.userSelect = "unset";
+    if (UE && UE.instants && typeof UE.instants === "object") {
+      for (const [key, instance] of Object.entries(UE.instants)) {
+        try {
+          if (instance.options) {
+            instance.options.disablePasteImage = false;
+          }
+          if (typeof editorPaste !== 'undefined' && instance.removeListener) {
+            instance.removeListener("beforepaste", editorPaste);
+          }
+        } catch (error) {
+          console.error("[Chaoxing Copy Helper] Failed to remove copy limits from instance", key, error);
+        }
+      }
+    }
+    console.info("[Chaoxing Copy Helper] Removed copy limits.");
+  };
+  const href = window.location.href;
+  const addBranding = () => {
+    addExamBranding();
+  };
+  const addExamBranding = () => {
+    if (href.includes("exam-ans/exam/test")) {
+      const markInfo = document.querySelector(".mark_info");
+      if (markInfo) {
+        const branding = document.createElement("p");
+        branding.innerHTML = `已解除复制/粘贴限制<br><span style="font-size: 12px;">- 由 <a href="https://greasyfork.org/scripts/496958" target="_blank">学习通复制粘贴助手 Chaoxing Copy Helper 提供</a> -</span>`;
+        markInfo.appendChild(branding);
+      }
+    }
+  };
+  const removeDebuggerLimit = () => {
+    const constructorHook = Function.prototype.constructor;
+    Function.prototype.constructor = (s) => {
+      if (s === "debugger") {
+        return () => {
+        };
+      }
+      return constructorHook(s);
+    };
+  };
+  setTimeout(() => {
+    removeDebuggerLimit();
+    try {
+      removeCopyLimits();
+    } catch (error) {
+      console.error("[Chaoxing Copy Helper] Failed to remove copy limits.", error);
+    }
+    addBranding();
+  }, 1e3);
+
+})();
 
 function parseUrlParams() {
     let query = window.location.search.substring(1);
