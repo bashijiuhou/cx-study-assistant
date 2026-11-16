@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name               cx-study-assistant
-// @version            3.4.9
+// @version            3.4.10
 // @description        自建API版 - 使用 api.bashijiuhou.com New-API后端 + 自建题库
 // @match              *://*.chaoxing.com/*
 // @match              *://*.edu.cn/*
 // @tag                自建API
 // @connect            api.bashijiuhou.com
+// @connect            tiku.bashijiuhou.com
 // @connect            64.83.19.67
 // @run-at             document-end
 // @grant              unsafeWindow
