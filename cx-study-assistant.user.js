@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name               cx-study-assistant
-// @version            3.4.10
+// @version            3.4.11
 // @description        自建API版 - 使用 api.bashijiuhou.com New-API后端 + 自建题库
 // @match              *://*.chaoxing.com/*
 // @match              *://*.edu.cn/*
@@ -104,7 +104,7 @@ const _Swal = window.Swal || unsafeWindow.Swal;
 // API 配置 — 使用自建 New-API
 var _host = "https://api.bashijiuhou.com";
 var _apiKey = gget('GPTJsSetting.apiKey') || setting.apiKey || "";
-var _defaultModel = "gemini-3.8-flash-high";
+var _defaultModel = "gemini-3.8-flash-tiered";
 var _tikuToken = gget('GPTJsSetting.tikuToken') || setting.tikuToken || "tiku-self-2026";
 
 
@@ -697,22 +697,19 @@ function showBox() {
                 <button class="ne21-btn ne21-btn-primary">充值</button>
             </a>
             <select id="modelSelect">
-                <option value="gemini-3.8-flash-high">Gemini 3.8 Flash High (推荐 ⚡)</option>
-                                <option value="deepseek-ai/deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
-                <option value="z-ai/glm-5.3-flash">GLM 5.3 Flash</option>
-                <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
-                                <option value="gemini-3-flash">Gemini 3 Flash</option>
+                <option value="gemini-3.8-flash-tiered">Gemini 3.8 Flash Tiered (推荐 ⚡)</option>
+                <option value="gemini-4-hydrogen-xhigh">Gemini 4 Hydrogen XHigh</option>
+                <option value="gemini-3-flash">Gemini 3 Flash</option>
                 <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
                 <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-                                <option value="openai/gpt-oss-20b">GPT-OSS 20B</option>
-                <option value="nvidia/nemotron-3-super-120b-a12b">NVIDIA Nemotron 3 Super</option>
-                <option value="nvidia/nemotron-3.5-lightning-30b-a3b">NVIDIA Nemotron 3.5 Lightning</option>
-                <option value="nvidia/nemotron-3-ultra-550b-a55b">NVIDIA Nemotron 3 Ultra</option>
-                <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">NVIDIA Nemotron 3.5 Super VL</option>
+                <option value="moonshotai/kimi-k3.1-pro">Kimi K3.1 Pro</option>
                 <option value="minimaxai/minimax-m3.1-flash">Minimax M3.1 Flash</option>
-                <option value="meta/llama-3.2-11b-vision-instruct">Llama 3.2 11B Vision</option>
-                <option value="meta/llama-3.2-90b-vision-instruct">Llama 3.2 90B Vision</option>
                 <option value="stepfun-ai/step-5-preview">Stepfun Step 5 Preview</option>
+                <option value="poolside/laguna-xs-2.1">Poolside Laguna XS 2.1</option>
+                <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">NVIDIA Nemotron 3.5 Super VL</option>
+                <option value="nvidia/nemotron-3.5-lightning-30b-a3b">NVIDIA Nemotron 3.5 Lightning</option>
+                <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning">NVIDIA Nemotron 3 Nano Omni</option>
+                <option value="nvidia/nemotron-3.5-bolt-e4b">NVIDIA Nemotron 3.5 Bolt E4B</option>
             </select>
             <button id="moreSettingsBtn" class="ne21-btn ne21-btn-secondary">设置</button>
         </div>
@@ -722,18 +719,30 @@ function showBox() {
     // 旧模型名映射（向后兼容）
     var _modelCompat = {
         // 旧/已下线模型映射到当前可用模型，避免老用户 GM 存储激活坏模型
-        'z-ai/glm-5.1': 'nvidia/nemotron-3-super-120b-a12b',
-        'glm-4-flash': 'deepseek-ai/deepseek-v4.1-flash',
-        'glm-5': 'nvidia/nemotron-3-super-120b-a12b',
-        'deepseek-ai/deepseek-v4-flash': 'deepseek-ai/deepseek-v4.1-flash',
-        'deepseek-ai/deepseek-v4-flash-0731': 'deepseek-ai/deepseek-v4.1-flash',
-        'deepseek-default': 'deepseek-ai/deepseek-v4.1-flash',
-        'deepseek-expert': 'deepseek-ai/deepseek-v4.1-flash',
-        'deepseek-reasoner': 'gemini-3.8-flash-high',
-        'openai/gpt-oss-120b:free': 'openai/gpt-oss-20b',
-        'qwen/qwen3-32b': 'openai/gpt-oss-20b',
-        'moonshotai/kimi-k2.6': 'gemini-3.8-flash-high',
-        'minimaxai/minimax-m2.7': 'gemini-3.8-flash-high'
+        'gemini-3.8-flash-high': 'gemini-3.8-flash-tiered',
+        'gemini-3.5-flash': 'gemini-3-flash',
+        'claude-sonnet-4-6': 'gemini-3.8-flash-tiered',
+        'claude-opus-4-6-thinking': 'gemini-3.8-flash-tiered',
+        'z-ai/glm-5.3-flash': 'gemini-3.8-flash-tiered',
+        'z-ai/glm-5.1': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'glm-4-flash': 'gemini-3.8-flash-tiered',
+        'glm-5': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'deepseek-ai/deepseek-v4.1-flash': 'gemini-3.8-flash-tiered',
+        'deepseek-ai/deepseek-v4-flash': 'gemini-3.8-flash-tiered',
+        'deepseek-ai/deepseek-v4-flash-0731': 'gemini-3.8-flash-tiered',
+        'deepseek-default': 'gemini-3.8-flash-tiered',
+        'deepseek-expert': 'gemini-3.8-flash-tiered',
+        'deepseek-reasoner': 'gemini-3.8-flash-tiered',
+        'gpt-oss-120b-medium': 'gemini-3.8-flash-tiered',
+        'openai/gpt-oss-120b:free': 'gemini-3.8-flash-tiered',
+        'openai/gpt-oss-20b': 'gemini-3.8-flash-tiered',
+        'nvidia/nemotron-3-super-120b-a12b': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'nvidia/nemotron-3-ultra-550b-a55b': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'meta/llama-3.2-11b-vision-instruct': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'meta/llama-3.2-90b-vision-instruct': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'qwen/qwen3-32b': 'gemini-3.8-flash-tiered',
+        'moonshotai/kimi-k2.6': 'moonshotai/kimi-k3.1-pro',
+        'minimaxai/minimax-m2.7': 'minimaxai/minimax-m3.1-flash'
     };
     var lastSelectedModel = gget('GPTJsSetting.model') || _defaultModel;
     lastSelectedModel = _modelCompat[lastSelectedModel] || lastSelectedModel;
@@ -4544,14 +4553,14 @@ async function getAnswer(_t, _q, retryCount = 0) {
         }
 
         // 旧模型名映射（向后兼容）
-var _modelCompat = { 'z-ai/glm-5.1': 'nvidia/nemotron-3-super-120b-a12b', 'glm-4-flash': 'deepseek-ai/deepseek-v4.1-flash', 'glm-5': 'nvidia/nemotron-3-super-120b-a12b', 'deepseek-ai/deepseek-v4-flash': 'deepseek-ai/deepseek-v4.1-flash', 'deepseek-ai/deepseek-v4-flash-0731': 'deepseek-ai/deepseek-v4.1-flash', 'deepseek-default': 'deepseek-ai/deepseek-v4.1-flash', 'deepseek-expert': 'deepseek-ai/deepseek-v4.1-flash', 'deepseek-reasoner': 'gemini-3.8-flash-high', 'openai/gpt-oss-120b:free': 'openai/gpt-oss-20b', 'qwen/qwen3-32b': 'openai/gpt-oss-20b', 'moonshotai/kimi-k2.6': 'gemini-3.8-flash-high', 'minimaxai/minimax-m2.7': 'gemini-3.8-flash-high' };
+var _modelCompat = { 'gemini-3.8-flash-high': 'gemini-3.8-flash-tiered', 'gemini-3.5-flash': 'gemini-3-flash', 'claude-sonnet-4-6': 'gemini-3.8-flash-tiered', 'claude-opus-4-6-thinking': 'gemini-3.8-flash-tiered', 'z-ai/glm-5.3-flash': 'gemini-3.8-flash-tiered', 'z-ai/glm-5.1': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'glm-4-flash': 'gemini-3.8-flash-tiered', 'glm-5': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'deepseek-ai/deepseek-v4.1-flash': 'gemini-3.8-flash-tiered', 'deepseek-ai/deepseek-v4-flash': 'gemini-3.8-flash-tiered', 'deepseek-ai/deepseek-v4-flash-0731': 'gemini-3.8-flash-tiered', 'deepseek-default': 'gemini-3.8-flash-tiered', 'deepseek-expert': 'gemini-3.8-flash-tiered', 'deepseek-reasoner': 'gemini-3.8-flash-tiered', 'gpt-oss-120b-medium': 'gemini-3.8-flash-tiered', 'openai/gpt-oss-120b:free': 'gemini-3.8-flash-tiered', 'openai/gpt-oss-20b': 'gemini-3.8-flash-tiered', 'nvidia/nemotron-3-super-120b-a12b': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'meta/llama-3.2-11b-vision-instruct': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'meta/llama-3.2-90b-vision-instruct': 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'qwen/qwen3-32b': 'gemini-3.8-flash-tiered', 'moonshotai/kimi-k2.6': 'moonshotai/kimi-k3.1-pro', 'minimaxai/minimax-m2.7': 'minimaxai/minimax-m3.1-flash' };
  let _model = gget('GPTJsSetting.model') || _defaultModel;
  _model = _modelCompat[_model] || _model;
 
  // 默认 key 仅允许默认模型，其他模型需要用户自填 key
  var _defaultApiKey = setting.apiKey;
  var _userApiKey = gget('GPTJsSetting.apiKey') || '';
- var _allowedDefaultModels = ['gemini-3.8-flash-high',  'deepseek-ai/deepseek-v4.1-flash', 'z-ai/glm-5.3-flash', 'claude-sonnet-4-6',  'gemini-3-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite',  'openai/gpt-oss-20b', 'nvidia/nemotron-3-super-120b-a12b', 'deepseek-ai/deepseek-v4-flash-0731', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'minimaxai/minimax-m3.1-flash', 'meta/llama-3.2-11b-vision-instruct', 'meta/llama-3.2-90b-vision-instruct', 'stepfun-ai/step-5-preview'];
+ var _allowedDefaultModels = ['gemini-3.8-flash-tiered', 'gemini-4-hydrogen-xhigh', 'gemini-3-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'moonshotai/kimi-k3.1-pro', 'minimaxai/minimax-m3.1-flash', 'stepfun-ai/step-5-preview', 'poolside/laguna-xs-2.1', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'nvidia/nemotron-3.5-bolt-e4b'];
  if (!_allowedDefaultModels.includes(_model) && !_userApiKey) {
  logger('当前模型「' + _model + '」需要填写你自己的 API Key，默认 Key 仅限默认模型使用，跳过', 'red');
  setTimeout(switchMission, 2000);
